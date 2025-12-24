@@ -1,0 +1,175 @@
+'use client';
+
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import {
+  Form,
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Button } from '@/components/ui/button';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { getAnalysisAndExplanation } from '@/app/actions';
+import type { FullAnalysis } from '@/lib/types';
+import { Loader2 } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
+
+
+const analysisFormSchema = z.object({
+  studyMaterial: z.string().min(50, 'Please provide at least 50 characters of study material for an effective analysis.'),
+  topicOfInterest: z.string().min(3, 'Topic of interest must be at least 3 characters long.'),
+  learningStyle: z.string().default('Conceptual'),
+  interests: z.string().optional(),
+});
+
+type AnalysisFormValues = z.infer<typeof analysisFormSchema>;
+
+interface AnalysisFormProps {
+  onAnalysisStart: () => void;
+  onAnalysisComplete: (result: FullAnalysis) => void;
+  onAnalysisError: (error: string) => void;
+  isProcessing: boolean;
+}
+
+export function AnalysisForm({ onAnalysisStart, onAnalysisComplete, onAnalysisError, isProcessing }: AnalysisFormProps) {
+  const { toast } = useToast();
+  const form = useForm<AnalysisFormValues>({
+    resolver: zodResolver(analysisFormSchema),
+    defaultValues: {
+      studyMaterial: '',
+      topicOfInterest: '',
+      learningStyle: 'Conceptual',
+      interests: '',
+    },
+  });
+
+  async function onSubmit(data: AnalysisFormValues) {
+    onAnalysisStart();
+    const result = await getAnalysisAndExplanation(data);
+    if (result.error || !result.data) {
+      onAnalysisError(result.error || 'An unknown error occurred.');
+      toast({
+        title: "Analysis Failed",
+        description: result.error || "Something went wrong. Please check your input and try again.",
+        variant: "destructive",
+      });
+    } else {
+      onAnalysisComplete(result.data);
+    }
+  }
+  
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Start Your Learning Journey</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+            <FormField
+              control={form.control}
+              name="studyMaterial"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Study Material / Notes</FormLabel>
+                  <FormControl>
+                    <Textarea
+                      placeholder="Paste your notes, a chapter from your textbook, or any relevant study material here..."
+                      className="min-h-[150px]"
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormDescription>
+                    Provide the context ClariFire needs to understand your current knowledge.
+                  </FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              <FormField
+                control={form.control}
+                name="topicOfInterest"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Topic of Interest</FormLabel>
+                    <FormControl>
+                      <Input placeholder="e.g., 'The Krebs Cycle', 'JavaScript Promises'" {...field} />
+                    </FormControl>
+                    <FormDescription>
+                      What specific concept do you want to clarify?
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="learningStyle"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Preferred Learning Style</FormLabel>
+                     <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select a learning style" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="Conceptual">Conceptual (Big Picture)</SelectItem>
+                          <SelectItem value="Analogical">Analogical (Real-world comparisons)</SelectItem>
+                          <SelectItem value="Practical">Practical (Step-by-step)</SelectItem>
+                          <SelectItem value="Visual">Visual (Descriptive imagery)</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    <FormDescription>
+                      How do you learn best?
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+
+             <FormField
+                control={form.control}
+                name="interests"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Related Interests or Hobbies</FormLabel>
+                    <FormControl>
+                      <Input placeholder="e.g., 'Cooking', 'Video Games', 'History'" {...field} />
+                    </FormControl>
+                    <FormDescription>
+                      Help the AI use examples you'll relate to (optional).
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+            <Button type="submit" className="w-full sm:w-auto" disabled={isProcessing}>
+               {isProcessing && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              Clarify
+            </Button>
+          </form>
+        </Form>
+      </CardContent>
+    </Card>
+  );
+}
