@@ -13,8 +13,8 @@ import {z} from 'genkit';
 
 const GeneratePersonalizedExplanationInputSchema = z.object({
   topic: z.string().describe('The topic to explain.'),
-  understandingLevel: z.string().describe('The user\\'s current understanding level of the topic.'),
-  relevantExamples: z.string().describe('Examples related to the user\\'s interests or existing knowledge.'),
+  understandingLevel: z.string().describe("The user's current understanding level of the topic."),
+  relevantExamples: z.string().describe("Examples related to the user's interests or existing knowledge."),
 });
 export type GeneratePersonalizedExplanationInput = z.infer<typeof GeneratePersonalizedExplanationInputSchema>;
 
