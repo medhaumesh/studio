@@ -6,7 +6,8 @@ export type Question = {
 };
 
 export type AnalysisFormData = {
-  studyMaterial: string;
+  studyMaterial?: string;
+  userQuestions?: string;
   topicOfInterest: string;
   learningStyle: string;
   interests: string;

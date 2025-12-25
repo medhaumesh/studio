@@ -12,7 +12,8 @@ import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
 const AnalyzeUnderstandingLevelInputSchema = z.object({
-  studyMaterial: z.string().describe('Study material or notes provided by the user.'),
+  studyMaterial: z.string().describe('Study material or notes provided by the user. Can be empty if userQuestions is provided.'),
+  userQuestions: z.string().describe("Questions the user has about the topic. Can be empty if studyMaterial is provided."),
   topicOfInterest: z.string().describe('The specific topic the user wants to understand.'),
 });
 
@@ -37,12 +38,25 @@ const analyzeUnderstandingLevelPrompt = ai.definePrompt({
   name: 'analyzeUnderstandingLevelPrompt',
   input: {schema: AnalyzeUnderstandingLevelInputSchema},
   output: {schema: AnalyzeUnderstandingLevelOutputSchema},
-  prompt: `Based on the following study material about "{{{topicOfInterest}}}", generate 3-4 multiple-choice questions to assess a user's understanding. For each question, provide options, the correct answer, and a brief explanation for the answer.
+  prompt: `You are an AI assistant that helps users learn by assessing their understanding. The user wants to learn about "{{{topicOfInterest}}}".
 
-Study Material:
-"""
-{{{studyMaterial}}}
-"""
+  Your task is to generate 3-4 multiple-choice questions to assess their understanding. For each question, provide options, the correct answer, and a brief explanation for the answer.
+
+  Use the following information provided by the user to create the questions. Prioritize the user's questions if provided; otherwise, use the study material.
+
+  {{#if userQuestions}}
+  User's Questions:
+  """
+  {{{userQuestions}}}
+  """
+  Create questions that clarify the concepts underlying the user's questions.
+  {{else}}
+  Study Material:
+  """
+  {{{studyMaterial}}}
+  """
+  Create questions based on the key concepts in this material.
+  {{/if}}
 `,
 });
 

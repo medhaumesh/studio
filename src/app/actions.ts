@@ -4,12 +4,17 @@ import { z } from 'zod';
 import { analyzeUnderstandingLevel } from '@/ai/flows/analyze-understanding-level';
 import { generatePersonalizedExplanation } from '@/ai/flows/generate-personalized-explanations';
 import { incorporateUserFeedback } from '@/ai/flows/incorporate-user-feedback';
-import type { AnalysisResult, ExplanationResult, FeedbackFormData, FullAnalysis } from './lib/types';
+import type { AnalysisResult, ExplanationResult } from './lib/types';
 
 const analysisFormSchema = z.object({
-  studyMaterial: z.string().min(10, 'Study material must be at least 10 characters long.'),
+  studyMaterial: z.string().optional(),
+  userQuestions: z.string().optional(),
   topicOfInterest: z.string().min(2, 'Topic of interest is required.'),
+}).refine(data => data.studyMaterial || data.userQuestions, {
+  message: "Either study material or your questions must be provided.",
+  path: ["studyMaterial"], // Attach error to a field for display
 });
+
 
 export async function getAnalysisQuestions(
   data: z.infer<typeof analysisFormSchema>
@@ -20,11 +25,12 @@ export async function getAnalysisQuestions(
     return { data: null, error: 'Invalid input.' };
   }
 
-  const { studyMaterial, topicOfInterest } = validatedFields.data;
+  const { studyMaterial, userQuestions, topicOfInterest } = validatedFields.data;
 
   try {
     const analysis = await analyzeUnderstandingLevel({
-      studyMaterial,
+      studyMaterial: studyMaterial || '',
+      userQuestions: userQuestions || '',
       topicOfInterest,
     });
 
