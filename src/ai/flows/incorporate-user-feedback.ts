@@ -3,8 +3,8 @@
  * @fileOverview Implements a flow to incorporate user feedback on explanations and examples.
  *
  * - incorporateUserFeedback - A function that handles the process of incorporating user feedback.
- * - IncorporateUserFeedbackInput - The input type for the incorporateUserFeedback function.
- * - IncorporateUserFeedbackOutput - The return type for the incorporateUserFeedback function.
+ * - IncorporateUserFeedbackInput - The input type for the incorporateUserfeedback function.
+ * - IncorporateUserFeedbackOutput - The return type for the incorporateUserfeedback function.
  */
 
 import {ai} from '@/ai/genkit';

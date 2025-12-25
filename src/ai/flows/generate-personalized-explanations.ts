@@ -39,7 +39,7 @@ const prompt = ai.definePrompt({
   Understanding Level: {{{understandingLevel}}}
   Relevant Examples: {{{relevantExamples}}}
 
-  Explanation:`, // add a closing tag for the explanation
+  Explanation:`,
 });
 
 const generatePersonalizedExplanationFlow = ai.defineFlow(
