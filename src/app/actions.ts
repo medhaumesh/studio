@@ -4,25 +4,23 @@ import { z } from 'zod';
 import { analyzeUnderstandingLevel } from '@/ai/flows/analyze-understanding-level';
 import { generatePersonalizedExplanation } from '@/ai/flows/generate-personalized-explanations';
 import { incorporateUserFeedback } from '@/ai/flows/incorporate-user-feedback';
-import type { FullAnalysis } from './lib/types';
+import type { AnalysisResult, ExplanationResult, FeedbackFormData, FullAnalysis } from './lib/types';
 
 const analysisFormSchema = z.object({
   studyMaterial: z.string().min(10, 'Study material must be at least 10 characters long.'),
   topicOfInterest: z.string().min(2, 'Topic of interest is required.'),
-  learningStyle: z.string(),
-  interests: z.string(),
 });
 
-export async function getAnalysisAndExplanation(
+export async function getAnalysisQuestions(
   data: z.infer<typeof analysisFormSchema>
-): Promise<{ data: FullAnalysis | null; error: string | null }> {
+): Promise<{ data: AnalysisResult | null; error: string | null }> {
   const validatedFields = analysisFormSchema.safeParse(data);
 
   if (!validatedFields.success) {
     return { data: null, error: 'Invalid input.' };
   }
 
-  const { studyMaterial, topicOfInterest, learningStyle, interests } = validatedFields.data;
+  const { studyMaterial, topicOfInterest } = validatedFields.data;
 
   try {
     const analysis = await analyzeUnderstandingLevel({
@@ -30,19 +28,9 @@ export async function getAnalysisAndExplanation(
       topicOfInterest,
     });
 
-    const explanation = await generatePersonalizedExplanation({
-      topic: topicOfInterest,
-      understandingLevel: analysis.understandingLevel,
-      relevantExamples: interests || 'general real-world examples',
-    });
-
     return {
       data: {
-        understandingLevel: analysis.understandingLevel,
-        knowledgeGaps: analysis.knowledgeGaps,
-        explanation: explanation.explanation,
-        topic: topicOfInterest,
-        learningStyle: learningStyle
+        questions: analysis.questions
       },
       error: null,
     };
@@ -51,6 +39,48 @@ export async function getAnalysisAndExplanation(
     return { data: null, error: 'Failed to process your request. Please try again.' };
   }
 }
+
+const explanationFormSchema = z.object({
+  topic: z.string(),
+  learningStyle: z.string(),
+  interests: z.string(),
+  correctAnswers: z.number(),
+  totalQuestions: z.number(),
+});
+
+
+export async function getPersonalizedExplanation(
+  data: z.infer<typeof explanationFormSchema>
+): Promise<{ data: ExplanationResult | null; error: string | null }> {
+    const validatedFields = explanationFormSchema.safeParse(data);
+
+    if (!validatedFields.success) {
+        return { data: null, error: 'Invalid input for explanation.' };
+    }
+
+    const { topic, learningStyle, interests, correctAnswers, totalQuestions } = validatedFields.data;
+
+    const score = correctAnswers / totalQuestions;
+    let understandingLevel = 'beginner';
+    if (score > 0.8) {
+        understandingLevel = 'advanced';
+    } else if (score > 0.5) {
+        understandingLevel = 'intermediate';
+    }
+
+    try {
+        const result = await generatePersonalizedExplanation({
+            topic: topic,
+            understandingLevel: understandingLevel,
+            relevantExamples: interests || 'general real-world examples',
+        });
+        return { data: { explanation: result.explanation, understandingLevel }, error: null };
+    } catch (e) {
+        console.error(e);
+        return { data: null, error: 'Failed to generate explanation.' };
+    }
+}
+
 
 const feedbackFormSchema = z.object({
     feedback: z.string().min(5, 'Feedback must be at least 5 characters long.'),

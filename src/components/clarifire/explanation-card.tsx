@@ -13,8 +13,9 @@ import type { FullAnalysis, FeedbackFormData } from '@/lib/types';
 import { Loader2, RefreshCw, ThumbsDown, ThumbsUp } from 'lucide-react';
 import { Separator } from '../ui/separator';
 import { useToast } from '@/hooks/use-toast';
+import { Badge } from '../ui/badge';
 
-interface FeedbackCardProps {
+interface ExplanationCardProps {
   analysisResult: FullAnalysis;
   onReset: () => void;
 }
@@ -23,7 +24,7 @@ const feedbackSchema = z.object({
   feedback: z.string().min(10, 'Please provide at least 10 characters of feedback.'),
 });
 
-export function FeedbackCard({ analysisResult, onReset }: FeedbackCardProps) {
+export function ExplanationCard({ analysisResult, onReset }: ExplanationCardProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [revisedExplanation, setRevisedExplanation] = useState<string | null>(null);
   const [showFeedbackForm, setShowFeedbackForm] = useState(false);
@@ -79,9 +80,12 @@ export function FeedbackCard({ analysisResult, onReset }: FeedbackCardProps) {
     <Card className="overflow-hidden">
       <CardHeader>
         <CardTitle>Personalized Explanation for "{analysisResult.topic}"</CardTitle>
-        <CardDescription>
-          Based on your notes and learning style, here's a tailored explanation.
-        </CardDescription>
+        <div className="flex items-center gap-2 pt-2">
+            <CardDescription>
+            Based on your answers, here's a tailored explanation. Your assessed level:
+            </CardDescription>
+            <Badge variant="secondary" className="capitalize">{analysisResult.understandingLevel}</Badge>
+        </div>
       </CardHeader>
       <CardContent className="prose prose-blue dark:prose-invert max-w-none text-base">
         <p className="whitespace-pre-wrap">{analysisResult.explanation}</p>

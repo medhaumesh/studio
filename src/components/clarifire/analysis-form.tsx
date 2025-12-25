@@ -23,8 +23,8 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { getAnalysisAndExplanation } from '@/app/actions';
-import type { FullAnalysis } from '@/lib/types';
+import { getAnalysisQuestions } from '@/app/actions';
+import type { AnalysisResult, AnalysisFormData } from '@/lib/types';
 import { Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
@@ -39,8 +39,8 @@ const analysisFormSchema = z.object({
 type AnalysisFormValues = z.infer<typeof analysisFormSchema>;
 
 interface AnalysisFormProps {
-  onAnalysisStart: () => void;
-  onAnalysisComplete: (result: FullAnalysis) => void;
+  onAnalysisStart: (data: AnalysisFormData) => void;
+  onAnalysisComplete: (result: AnalysisResult) => void;
   onAnalysisError: (error: string) => void;
   isProcessing: boolean;
 }
@@ -58,8 +58,9 @@ export function AnalysisForm({ onAnalysisStart, onAnalysisComplete, onAnalysisEr
   });
 
   async function onSubmit(data: AnalysisFormValues) {
-    onAnalysisStart();
-    const result = await getAnalysisAndExplanation(data);
+    const {studyMaterial, topicOfInterest, learningStyle, interests} = data;
+    onAnalysisStart({studyMaterial, topicOfInterest, learningStyle, interests: interests || ''});
+    const result = await getAnalysisQuestions({studyMaterial, topicOfInterest});
     if (result.error || !result.data) {
       onAnalysisError(result.error || 'An unknown error occurred.');
       toast({

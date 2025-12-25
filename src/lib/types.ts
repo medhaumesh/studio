@@ -1,3 +1,10 @@
+export type Question = {
+    question: string;
+    options: string[];
+    correctAnswer: string;
+    explanation: string;
+};
+
 export type AnalysisFormData = {
   studyMaterial: string;
   topicOfInterest: string;
@@ -6,15 +13,15 @@ export type AnalysisFormData = {
 };
 
 export type AnalysisResult = {
-  understandingLevel: string;
-  knowledgeGaps: string;
+  questions: Question[];
 };
 
 export type ExplanationResult = {
   explanation: string;
+  understandingLevel: string;
 };
 
-export type FullAnalysis = AnalysisResult & ExplanationResult & { topic: string; learningStyle: string; };
+export type FullAnalysis = AnalysisFormData & AnalysisResult & ExplanationResult & { topic: string; };
 
 export type FeedbackFormData = {
   feedback: string;
