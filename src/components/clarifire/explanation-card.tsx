@@ -10,7 +10,7 @@ import { Form, FormControl, FormField, FormItem, FormMessage } from '@/component
 import { Textarea } from '@/components/ui/textarea';
 import { getRevisedExplanation } from '@/app/actions';
 import type { FullAnalysis, FeedbackFormData } from '@/lib/types';
-import { Loader2, RefreshCw, ThumbsDown, ThumbsUp } from 'lucide-react';
+import { Loader2, RefreshCw, ThumbsDown, ThumbsUp, MessageSquarePlus } from 'lucide-react';
 import { Separator } from '../ui/separator';
 import { useToast } from '@/hooks/use-toast';
 import { Badge } from '../ui/badge';
@@ -39,10 +39,9 @@ export function ExplanationCard({ analysisResult, onReset }: ExplanationCardProp
 
   async function onSubmit(data: FeedbackFormData) {
     setIsSubmitting(true);
-    setRevisedExplanation(null);
     const result = await getRevisedExplanation({
       ...data,
-      explanation: analysisResult.explanation,
+      explanation: revisedExplanation || analysisResult.explanation,
       topic: analysisResult.topic,
       understandingLevel: analysisResult.understandingLevel,
       learningStyle: analysisResult.learningStyle,
@@ -57,11 +56,13 @@ export function ExplanationCard({ analysisResult, onReset }: ExplanationCardProp
     } else {
       setRevisedExplanation(result.data.revisedExplanation);
        toast({
-        title: "Explanation Revised",
-        description: "Your feedback has been incorporated.",
+        title: "Explanation Updated",
+        description: "Your follow-up question has been answered.",
       });
     }
     setIsSubmitting(false);
+    setShowFeedbackForm(false); // Hide form after submission
+    form.reset();
   }
   
   const handleFeedbackChoice = (wasHelpful: boolean) => {
@@ -76,6 +77,8 @@ export function ExplanationCard({ analysisResult, onReset }: ExplanationCardProp
     }
   }
 
+  const currentExplanation = revisedExplanation || analysisResult.explanation;
+
   return (
     <Card className="overflow-hidden">
       <CardHeader>
@@ -88,36 +91,25 @@ export function ExplanationCard({ analysisResult, onReset }: ExplanationCardProp
         </div>
       </CardHeader>
       <CardContent className="prose prose-blue dark:prose-invert max-w-none text-base">
-        <p className="whitespace-pre-wrap">{analysisResult.explanation}</p>
+        <p className="whitespace-pre-wrap">{currentExplanation}</p>
       </CardContent>
 
-      {revisedExplanation && (
-        <>
-          <Separator className="my-6" />
-          <CardHeader>
-            <CardTitle>Revised Explanation</CardTitle>
-            <CardDescription>Here is an updated explanation based on your feedback.</CardDescription>
-          </CardHeader>
-          <CardContent className="prose prose-blue dark:prose-invert max-w-none text-base">
-            <p className="whitespace-pre-wrap">{revisedExplanation}</p>
-          </CardContent>
-        </>
-      )}
-
       <CardFooter className="bg-muted/50 p-6 flex flex-col items-start gap-4">
-        {!showFeedbackForm && !revisedExplanation && (
-            <>
-                <h3 className="font-semibold text-foreground">Was this explanation helpful?</h3>
-                <div className="flex gap-2">
-                    <Button variant="outline" onClick={() => handleFeedbackChoice(true)}><ThumbsUp className="mr-2"/> Yes, it was!</Button>
-                    <Button variant="outline" onClick={() => handleFeedbackChoice(false)}><ThumbsDown className="mr-2" /> Not quite</Button>
+        {!showFeedbackForm ? (
+             <div className="w-full space-y-4">
+                <h3 className="font-semibold text-foreground">Continue your learning journey:</h3>
+                <div className="flex flex-wrap gap-2">
+                    <Button onClick={onReset} variant="secondary">
+                        <RefreshCw className="mr-2" /> Start a New Topic
+                    </Button>
+                     <Button onClick={() => setShowFeedbackForm(true)} variant="outline">
+                        <MessageSquarePlus className="mr-2" /> Ask a Follow-up
+                    </Button>
                 </div>
-            </>
-        )}
-
-        {showFeedbackForm && !revisedExplanation && (
+            </div>
+        ) : (
           <div className="w-full space-y-4">
-             <h3 className="font-semibold text-foreground">How can we improve it?</h3>
+             <h3 className="font-semibold text-foreground">Ask a follow-up question</h3>
             <Form {...form}>
               <form onSubmit={form.handleSubmit(onSubmit)} className="w-full space-y-4">
                 <FormField
@@ -126,28 +118,25 @@ export function ExplanationCard({ analysisResult, onReset }: ExplanationCardProp
                   render={({ field }) => (
                     <FormItem>
                       <FormControl>
-                        <Textarea placeholder="e.g., 'Can you explain the part about... using a different analogy?'" {...field} />
+                        <Textarea placeholder="e.g., 'Can you explain the part about... using a different analogy?' or 'What's the difference between X and Y?'" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
-                <Button type="submit" disabled={isSubmitting}>
-                  {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                  Revise Explanation
-                </Button>
+                <div className="flex gap-2">
+                    <Button type="submit" disabled={isSubmitting}>
+                      {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                      Get Answer
+                    </Button>
+                    <Button variant="ghost" onClick={() => { setShowFeedbackForm(false); form.reset(); }}>
+                        Cancel
+                    </Button>
+                </div>
               </form>
             </Form>
           </div>
         )}
-
-        {(revisedExplanation || (showFeedbackForm === false && analysisResult)) &&
-            <div className="w-full pt-4">
-                <Button onClick={onReset} variant="secondary">
-                    <RefreshCw className="mr-2" /> Start a new topic
-                </Button>
-            </div>
-        }
       </CardFooter>
     </Card>
   );
