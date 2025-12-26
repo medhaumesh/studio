@@ -42,7 +42,7 @@ const analysisFormSchema = z.object({
     return studyMaterialProvided || userQuestionsProvided;
 }, {
     message: "Please provide at least 50 characters of study material, or at least 10 characters for your questions.",
-    path: ["studyMaterial"], // Points the error to the first tab.
+    path: ["userQuestions"], // This will now be a root-level error.
 });
 
 
@@ -66,7 +66,10 @@ export function AnalysisForm({ onAnalysisStart, onAnalysisComplete, onAnalysisEr
       learningStyle: 'Conceptual',
       interests: '',
     },
+     mode: 'onChange'
   });
+
+  const { formState: { errors } } = form;
 
   async function onSubmit(data: AnalysisFormValues) {
     const {studyMaterial, userQuestions, topicOfInterest, learningStyle, interests} = data;
@@ -114,7 +117,6 @@ export function AnalysisForm({ onAnalysisStart, onAnalysisComplete, onAnalysisEr
                       <FormDescription>
                         Provide the context ClariFire needs to understand your current knowledge.
                       </FormDescription>
-                      <FormMessage />
                     </FormItem>
                   )}
                 />
@@ -136,13 +138,16 @@ export function AnalysisForm({ onAnalysisStart, onAnalysisComplete, onAnalysisEr
                       <FormDescription>
                         Enter the questions you have about the topic.
                       </FormDescription>
-                      <FormMessage />
                     </FormItem>
                   )}
                 />
               </TabsContent>
             </Tabs>
-            
+             {errors.userQuestions && (
+                <p className="text-sm font-medium text-destructive">
+                    {errors.userQuestions.message}
+                </p>
+            )}
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
               <FormField
