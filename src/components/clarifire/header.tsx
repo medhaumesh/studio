@@ -9,8 +9,11 @@ const Header = () => {
           ClariFire
         </h1>
       </div>
-      <p className="mt-3 text-lg text-muted-foreground max-w-2xl">
-        Stuck on a concept? Paste your study notes, select your topic, and let our AI create a personalized explanation that bridges your learning gaps.
+      <h2 className="mt-4 text-xl font-bold tracking-tight text-foreground max-w-2xl">
+        Igniting Deep Understanding, Not Just Answers.
+      </h2>
+      <p className="mt-2 text-lg text-muted-foreground max-w-2xl">
+        Stuck on a concept? Paste your notes or questions, and let our AI create a personalized explanation that bridges your learning gaps.
       </p>
     </header>
   );
