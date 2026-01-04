@@ -9,12 +9,11 @@ const Header = () => {
           ClariFire
         </h1>
       </div>
-      <h2 className="mt-4 text-xl font-bold tracking-tight text-foreground max-w-2xl">
-        Igniting Deep Understanding, Not Just Answers.
-      </h2>
-      <p className="mt-2 text-lg text-muted-foreground max-w-2xl">
-        Stuck on a concept? Paste your notes or questions, and let our AI create a personalized explanation that bridges your learning gaps.
-      </p>
+      <div className="mt-6 max-w-2xl p-6 rounded-lg shadow-md bg-gradient-to-br from-yellow-100 to-orange-200 dark:from-yellow-900/50 dark:to-orange-800/50">
+        <p className="text-lg font-medium text-yellow-900 dark:text-yellow-100">
+          Stuck on a concept? Let our AI create a personalized explanation that bridges your learning gaps.
+        </p>
+      </div>
     </header>
   );
 };
